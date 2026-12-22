@@ -28,7 +28,7 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--s1);outline-offset:2px}
 .field{background:var(--mint);color:var(--mintink)}.field p{margin-top:14px;font-size:18px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,52px) clamp(24px,3vw,44px)}.card{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}.card h3 a{text-decoration:none}.card h3{font-size:26px}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rd{font-weight:600;font-size:18px}.card .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:auto}.note{margin-top:36px;padding:16px 18px;background:var(--soft);max-width:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,52px) clamp(24px,3vw,44px)}.card{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}.ev{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}.ev li{padding:0;margin:0;border:0}.card h3 a{text-decoration:none}.card h3{font-size:26px}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rd{font-weight:600;font-size:18px}.card .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:auto}.note{margin-top:36px;padding:16px 18px;background:var(--soft);max-width:none}
 .ch{position:relative}.ch svg{display:block;width:100%;overflow:visible}
 svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mut)}svg .t{font-weight:600;fill:var(--ink)}
 .gl{stroke:var(--line)}.rf{stroke:var(--gray);stroke-dasharray:4 4}
@@ -71,6 +71,7 @@ footer{background:#111;color:#f1f3f2}footer .mut{color:#a9afac}
 <div id="v-hoy" hidden>
   <section class="band field"><div class="in"><h1 id="fh"></h1><p id="fp"></p></div></section>
   <section class="band"><div class="in"><div class="cards" id="cards"></div><p class="note" id="odds"></p></div></section>
+  <section class="band" id="downs" style="background:var(--soft)"><div class="in"><h2 id="dh"></h2><p id="dp" style="margin:10px 0 28px"></p><div class="cards" id="dcards"></div><p class="note" id="dodds" style="background:var(--paper)"></p></div></section>
   <section class="band"><div class="in">
     <h2>Todas las de hoy</h2>
     <div class="tools"><input type="search" id="q" placeholder="Buscar ticker o empresa" aria-label="Buscar"><select id="sort" aria-label="Ordenar"></select><select id="sig" aria-label="Señal"><option value="">Todas las señales</option></select><label class="chk"><input type="checkbox" id="all"> Incluir las que no pasan los filtros</label></div>
@@ -93,6 +94,8 @@ footer{background:#111;color:#f1f3f2}footer .mut{color:#a9afac}
 </div>
 <div id="v-ayuda" hidden><section class="band"><div class="in st"><h1>Cómo leerlo</h1><ul>
   <li><b>Qué aparece aquí.</b> Acciones de EE. UU. <span id="a-price"></span> con liquidez y mucho movimiento, con los datos del último cierre (Yahoo). Se recalcula cada mañana de lunes a viernes.</li>
+  <li><b>Al alza y a la baja.</b> Sumamos puntos de las cuentas (ventas, beneficio, acciones nuevas y cuánto tiempo puede cubrir sus pérdidas) y del gráfico (tendencia de 50 días y cambio en 6 meses). Entra al alza la que tiene ambas partes a favor; a la baja, la que tiene ambas en contra. Las cuentas vienen de lo que cada empresa presenta a la SEC, el regulador de EE. UU. No miramos noticias, si la acción está cara, ni la fecha de los próximos resultados.</li>
+  <li><b>Corto.</b> Apostar a que baja. Si sube, pierdes, y no hay límite: si dobla su precio, pierdes todo lo apostado. Además se paga por pedir prestadas las acciones, y no todos los brókers lo permiten.</li>
   <li><b>Para mirar primero.</b> Seis gráficos con una forma clara: dos que suben con fuerza, dos que descansan dentro de una subida y dos que frenan tras caer mucho (si hay). Entre ellos van antes los más negociados. Todos pasan los filtros de riesgo.</li>
   <li><b>Filtros de riesgo.</b> <span id="a-rules"></span></li>
   <li><b>Movimiento diario.</b> Lo que la acción suele moverse en un día (ATR de 14 días, en %).</li>
@@ -137,6 +140,16 @@ const keys=r=>{const c=r.spark,k={p:c.at(-1),hi:Math.max(...c),hi60:Math.max(...
  k.level={strong:k.ma20,pullback:k.ma50,base:k.lo20,rising:k.ma50,turning:k.ma50,quiet:Math.min(...c.slice(-15))}[r.read]??k.lo60;return k};
 const why=r=>READ[r.read]?READ[r.read][1](r,keys(r)):"No hay 6 meses de datos para leer su gráfico.";
 const zone=r=>{const k=keys(r);return`<b>Zona clave: ${n2(k.level)} $</b>, ${READ[r.read][2]} (${P((k.level/k.p-1)*100)}). Si la pierde, esta lectura deja de valer.`};
+const money=v=>{const a=Math.abs(v);return a>=1e9?n1(a/1e9)+" mil M$":n0(a/1e6)+" M$"};
+const ev=f=>{const o=[],p=f.pts,t=f.tpts,q=f.q.replace("T","º trimestre de ");
+ if(f.growth!=null)o.push([p.growth,`Ventas ${P(f.growth*100)} en un año (${q})`]);
+ if(f.ni!=null)o.push([p.profit,f.ni>0?`Gana ${money(f.ni)} al año`:`Pierde ${money(f.ni)} al año`+(f.rev?`, con ventas de ${money(f.rev)}`:"")]);
+ if(f.dil!=null)o.push([p.shares,Math.abs(f.dil)<.005?"Casi no ha creado acciones nuevas":`${f.dil>0?"Un "+n0(f.dil*100)+" % más":"Un "+n0(-f.dil*100)+" % menos"} de acciones que hace un año`]);
+ if(f.runway!=null)o.push([p.cash,f.runway>12?"Su dinero y bienes a corto plazo cubren más de 3 años de pérdidas":`Su dinero y bienes a corto plazo cubren unos ${n0(f.runway*3)} meses de pérdidas`]);
+ if(f.debt!=null&&f.debt>.9)o.push([-1,`Debe el ${n0(f.debt*100)} % de lo que tiene`,1]);
+ o.push([t.trend,t.trend>0?"Tendencia de 50 días al alza":t.trend<0?"Tendencia de 50 días a la baja":"Tendencia de 50 días sin dirección clara"]);
+ o.push([t.m6,t.m6>0?"Subía en los últimos 6 meses":t.m6<0?"Ha caído más de un 20 % en 6 meses":"Baja algo en 6 meses"]);return o};
+const evHtml=f=>`<ul class="ev">${ev(f).sort((a,b)=>f.side==="down"?a[0]-b[0]:b[0]-a[0]).map(([s,x])=>`<li><b class="${s>0?"up":s<0?"dn":"mut"}">${s>0?"A favor":s<0?"En contra":"Neutral"}</b> ${x}</li>`).join("")}</ul>`;
 const S = {sym:null, range:126};
 
 /* charts */
@@ -191,7 +204,7 @@ const spark=a=>{const w=84,h=34,lo=Math.min(...a),k=Math.max(...a)-lo||1;return`
 const star=s=>`<button class="star" data-fav="${esc(s)}" aria-pressed="${fav.has(s)}" aria-label="Seguir ${esc(s)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z"/></svg></button>`;
 const tags=r=>(READ[r.read]?`<span class="tag better">${READ[r.read][0]}</span>`:"")+r.setups.map(k=>`<span class="tag">${sg(k)}</span>`).join("")+(r.flags.length?`<span class="tag bad">No pasa ${r.flags.length} filtro${r.flags.length>1?"s":""}</span>`:"");
 const SORT={dv:["Más negociadas",r=>-r.dv],d1:["Más suben hoy",r=>-r.d1],d1d:["Más bajan hoy",r=>r.d1],m1:["Más suben en un mes",r=>-r.m1],atr:["Más movimiento diario",r=>-r.atr],calm:["Menos movimiento diario",r=>r.atr],off:["Más lejos de su máximo",r=>r.off_hi],price:["Precio más bajo",r=>r.price]};
-const QUICK={fav:["Mis favoritas",r=>fav.has(r.sym)],...Object.fromEntries(["strong","pullback","base","rising","turning","quiet","weak","falling"].map(k=>[k,[READ[k][0],r=>r.read===k]]))};
+const QUICK={fav:["Mis favoritas",r=>fav.has(r.sym)],al:["Al alza",r=>r.fund&&r.fund.side==="up"],ba:["A la baja",r=>r.fund&&r.fund.side==="down"],...Object.fromEntries(["strong","pullback","base","rising","turning","quiet","weak","falling"].map(k=>[k,[READ[k][0],r=>r.read===k]]))};
 function list(){
   const q=$("q").value.trim().toLowerCase(),sig=$("sig").value,key=SORT[$("sort").value][1],any=$("all").checked||quick==="fav"||q;
   const rows=D.rows.filter(r=>(any||!r.flags.length)&&(!quick||QUICK[quick][1](r))&&(!sig||r.setups.includes(sig))&&(!q||(r.sym+" "+r.name).toLowerCase().includes(q))).sort((a,b)=>key(a)-key(b));
@@ -212,6 +225,7 @@ function detail(sym){
    <div class="chips" id="rng" role="group" aria-label="Periodo">${[[21,"1 mes"],[63,"3 meses"],[126,"6 meses"]].map(([n,t])=>`<button data-n="${n}" aria-pressed="${S.range===n}">${t}</button>`).join("")}</div>
    <div class="ch" id="c-px" role="img" aria-label="Precio de ${esc(r.sym)}"></div><p class="sm mut">Línea gris: media de los últimos 20 días.</p></div></section>
    <section class="band" style="background:var(--mint);color:var(--mintink)"><div class="in"><h2>¿Cuánto se puede mover tu dinero?</h2><div class="amt" style="margin-top:14px"><label for="eur">Si inviertes</label><input id="eur" type="number" min="1" step="1" inputmode="decimal"><span>€</span></div><div class="three" id="calc"></div></div></section>
+   <section class="band"><div class="in"><h2>Cuentas y tendencia</h2>${r.fund?`<p style="margin:8px 0 14px">${r.fund.side==="up"?"Cuentas y gráfico apuntan <b>al alza</b>.":r.fund.side==="down"?"Cuentas y gráfico apuntan <b>a la baja</b>.":"Cuentas y gráfico <b>no apuntan claramente al mismo lado</b>."}</p>${evHtml(r.fund)}`:`<p style="margin-top:8px">No tenemos sus cuentas trimestrales de EE. UU. Suele pasar con empresas extranjeras.</p>`}</div></section>
    <section class="band"><div class="in g"><div class="st"><h2>Filtros de riesgo</h2><ul>${checks.map(([ok,a,b])=>`<li><b class="${ok?"up":"dn"}">${ok?"Pasa":"No pasa"}</b> · ${a} <span class="mut sm">(${b})</span></li>`).join("")}<li><b>${r.gap_days}</b> ${r.gap_days===1?"apertura":"aperturas"} con salto de más del 8 % en 60 días${r.gap_days>3?": un stop puede no protegerte":""}</li><li><b>${big}</b> ${big===1?"día":"días"} de más del 10 % en 60 días</li></ul></div>
    <div class="st"><h2>Cómo viene</h2><ul><li>5 días <b>${pc(r.d5)}</b></li><li>1 mes <b>${pc(r.m1)}</b></li><li>3 meses <b>${pc(r.m3)}</b></li><li>Respecto a su media de 20 días <b>${pc(r.ma20)}</b></li><li>RSI <b>${n0(r.rsi)}</b>: ${r.rsi>70?"ha subido mucho en poco tiempo":r.rsi<30?"ha caído mucho en poco tiempo":"impulso normal"}</li></ul></div></div></section>
    <section class="band" style="background:var(--soft)"><div class="in st"><h2>Sus señales de hoy y qué pasó otras veces</h2>${sigs.length?`<table class="stack" id="t-one"></table><p class="sm mut">Historia de cada señal en ${D.backtest.stocks} acciones parecidas durante 3 años, ${D.backtest.hold} días de bolsa después. No es una predicción para ${esc(r.sym)}.</p>`:"<p>Hoy no muestra ninguna de las señales que medimos.</p>"}</div></section>
@@ -229,8 +243,18 @@ function fixed(){
   const F=(D.focus||[]).map(s=>D.rows.find(r=>r.sym===s)).filter(Boolean),T=D.reads;
   $("fh").textContent=F.length?`${F.length===1?"Un gráfico":n0(F.length)+" gráficos"} para mirar primero hoy`:"Hoy no hay gráficos claros";
   $("fp").textContent=`Elegidos entre las ${D.pass} acciones que pasan los filtros, con el cierre del ${day(D.as_of,{weekday:"long",day:"numeric",month:"long"})}. En cada gráfico, la línea gris es la media de 20 días y la discontinua, la zona clave.`+(Date.now()-new Date(D.as_of+"T00:00:00Z")>5*864e5?" Atención: estos datos tienen varios días.":"");
-  $("cards").innerHTML=F.map(r=>`<article class="card"><div class="top"><h3><a href="#accion-${encodeURIComponent(r.sym)}">${esc(r.sym)}</a></h3><span>${pc(r.d1)} <span class="sm mut">último día</span></span></div><span class="nm">${esc(r.name)}</span><p class="rd">${READ[r.read][0]}</p><div class="ch" data-mini="${esc(r.sym)}" role="img" aria-label="Precio de ${esc(r.sym)} en 6 meses"></div><p>${why(r)}</p><p class="sm">${zone(r)}</p><p class="sm mut">Se mueve un ±${n1(r.atr)} % en un día normal.</p><a class="btn" href="#accion-${encodeURIComponent(r.sym)}">Ver análisis de ${esc(r.sym)}</a></article>`).join("");
+  const card=r=>`<article class="card"><div class="top"><h3><a href="#accion-${encodeURIComponent(r.sym)}">${esc(r.sym)}</a></h3><span>${pc(r.d1)} <span class="sm mut">último día</span></span></div><span class="nm">${esc(r.name)}</span><p class="rd">${READ[r.read][0]}</p><div class="ch" data-mini="${esc(r.sym)}" role="img" aria-label="Precio de ${esc(r.sym)} en 6 meses"></div>${D.picks?evHtml(r.fund):`<p>${why(r)}</p><p class="sm">${zone(r)}</p>`}<p class="sm mut">Se mueve un ±${n1(r.atr)} % en un día normal.</p><a class="btn" href="#accion-${encodeURIComponent(r.sym)}">Ver análisis de ${esc(r.sym)}</a></article>`;
+  $("cards").innerHTML=F.map(card).join("");$("downs").hidden=!D.picks;
   if(T){const v=k=>T.reads[k];$("odds").innerHTML=`<b>Esto te ahorra tiempo, no acierta el futuro.</b> Probamos estas lecturas en ${n0(T.cases)} casos de 3 años. A los 20 días de bolsa ganaron: ${["strong","pullback","base"].map(k=>`«${READ[k][0].toLowerCase()}» el ${v(k)[0]} %`).join(", ")}; cualquier acción parecida, el ${v("ALL")[0]} %. En torno a una de cada seis cayó más de un 20 %.`}else $("odds").hidden=true;
+  if(D.picks){const G=k=>D.picks[k].map(x=>D.rows.find(r=>r.sym===x)).filter(Boolean),U=G("up"),W=G("down"),K=D.picks_test,ac=D.rows.filter(r=>!r.flags.length&&r.fund).length;
+   $("fh").textContent=U.length?`${n0(U.length)} con cuentas y gráfico al alza`:"Hoy ninguna apunta al alza";
+   $("fp").textContent=`Hemos mirado las cuentas y el gráfico de ${ac} de las ${D.pass} acciones que pasan los filtros, con el cierre del ${day(D.as_of,{weekday:"long",day:"numeric",month:"long"})}. Más abajo están las que apuntan a la baja.`+(Date.now()-new Date(D.as_of+"T00:00:00Z")>5*864e5?" Atención: estos datos tienen varios días.":"");
+   $("cards").innerHTML=U.map(card).join("");$("odds").hidden=false;
+   $("odds").innerHTML=`<b>Ventaja pequeña y poco fiable.</b> En 3 años de pruebas, subieron a los 3 meses ${K.up[0]} de cada 100 acciones así, frente a ${K.all[0]} de cada 100 del resto. En la mitad más antigua, la diferencia fue aún menor: ${K.old.up} y ${K.old.all}. La típica perdió un ${n1(-K.up[1])} %.`;
+   $("dh").textContent=W.length?`${n0(W.length)} con cuentas y gráfico a la baja`:"Hoy ninguna apunta a la baja";
+   $("dp").textContent="Las más débiles de hoy. Sirven sobre todo para saber cuáles evitar; ganar con su caída exige un corto, que puede costarte más de lo que pones.";
+   $("dcards").innerHTML=W.map(card).join("");
+   $("dodds").innerHTML=`<b>Aquí la prueba es más clara, pero no segura.</b> A los 3 meses habían bajado ${100-K.down[0]} de cada 100 (en la mitad más antigua, ${100-K.old.down}). Aun así, ${K.down[3]} de cada 100 subieron más de un 30 %, y ahí un corto pierde mucho. La prueba no incluye lo que cuesta pedir prestadas las acciones.`}
   $("foot").textContent="Última actualización: "+new Date(D.created).toLocaleString("es-ES",{dateStyle:"long",timeStyle:"short"})+". Datos: Yahoo Finance.";
   $("sort").innerHTML=Object.entries(SORT).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join("");
   $("sig").insertAdjacentHTML("beforeend",Object.keys(SIG).map(k=>`<option value="${k}">${sg(k)}</option>`).join(""));
@@ -255,7 +279,7 @@ function strat(){
   if(C)lines("c-lk","l-lk",Object.keys(C.curves).map((k,i)=>({k,n:"Empezando el "+k.toLowerCase(),c:COL[i],p:C.curves[k]})));
 }
 let view="hoy",pos=0;
-const draw=()=>({hoy:()=>(D.focus||[]).forEach(s=>{const r=D.rows.find(x=>x.sym===s);r&&mini(r)}),accion:price,senales:sigBars,estrategias:strat})[view]?.();
+const draw=()=>({hoy:()=>(D.picks?[...D.picks.up,...D.picks.down]:D.focus||[]).forEach(s=>{const r=D.rows.find(x=>x.sym===s);r&&mini(r)}),accion:price,senales:sigBars,estrategias:strat})[view]?.();
 function route(){
   let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
   if(view==="hoy")pos=scrollY;
