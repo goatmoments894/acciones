@@ -27,13 +27,8 @@ nav a{flex:none;text-decoration:none;padding:12px 12px;font-weight:500;font-size
 nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--s1);outline-offset:2px}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
-.field{background:var(--mint);color:var(--mintink);padding:clamp(24px,3.5vw,52px) clamp(16px,3vw,44px) clamp(24px,3.5vw,52px) max(5vw,16px);display:flex;flex-direction:column;gap:20px;justify-content:space-between}
-.field .num{font-size:clamp(84px,12vw,168px);line-height:.85}
-.field dl{margin:0;display:grid;gap:8px}.field dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:8px}
-dd{margin:0;font-weight:600;text-align:right}
-.map{padding:clamp(20px,2.6vw,36px) max(5vw,16px) 16px clamp(16px,3vw,40px)}
-.map p{max-width:none}.map h2{font-size:22px;margin-bottom:4px}
+.field{background:var(--mint);color:var(--mintink)}.field p{margin-top:14px;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,52px) clamp(24px,3vw,44px)}.card{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}.card h3 a{text-decoration:none}.card h3{font-size:26px}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rd{font-weight:600;font-size:18px}.card .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:auto}.note{margin-top:36px;padding:16px 18px;background:var(--soft);max-width:none}
 .ch{position:relative}.ch svg{display:block;width:100%;overflow:visible}
 svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mut)}svg .t{font-weight:600;fill:var(--ink)}
 .gl{stroke:var(--line)}.rf{stroke:var(--gray);stroke-dasharray:4 4}
@@ -66,24 +61,22 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;font
 .lnk{background:none;border:0;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .links{display:flex;flex-wrap:wrap;gap:10px}.links a{display:flex;align-items:center;text-decoration:none}
 footer{background:#111;color:#f1f3f2}footer .mut{color:#a9afac}
-@media(max-width:900px){.hero,.g{grid-template-columns:minmax(0,1fr)}.field{padding-right:max(5vw,16px)}.map{padding-left:max(5vw,16px)}.field .num{font-size:96px}
+@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .three{grid-template-columns:repeat(2,minmax(0,1fr))}.hd{display:none}.row{grid-template-columns:44px minmax(0,1fr) 84px 92px;padding:10px 0}.row .x{display:none}.row .sg{grid-column:2/-1}nav{margin:0 -8px;width:calc(100% + 16px)}.logo{padding-bottom:0}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack tr.base{background:var(--soft)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0}.stack td:not(:first-child)::before{content:attr(data-l);color:var(--mut);font-size:14px;text-align:left}.stack td:first-child{font-size:17px}nav a{padding:10px 8px}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack tr.base{background:var(--soft)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0}.stack td:not(:first-child)::before{content:attr(data-l);color:var(--mut);font-size:14px;text-align:left}.stack td:first-child{font-size:17px}nav a{padding:10px 8px}}
 </style></head><body>
 <header><div class="in"><a class="logo" href="#hoy">Volátiles</a><nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#senales">Señales</a><a href="#estrategias">Estrategias</a><a href="#ayuda">Cómo leerlo</a></nav></div></header>
 <main id="main">
 <p class="band" id="wait"><span class="in">Cargando los datos de hoy…</span></p>
 <div id="v-hoy" hidden>
-  <section class="hero">
-    <div class="field"><div><h1>Acciones que hoy pasan los filtros</h1></div><div class="num" id="pass"></div><dl id="facts"></dl></div>
-    <div class="map"><h2>El mapa de hoy</h2><p class="sm mut">Cada punto es una acción; cuanto más grande, más se mueve al día. Púlsalo para analizarla. Las más extremas se dibujan en el borde.</p><div class="ch" id="c-map"></div></div>
-  </section>
+  <section class="band field"><div class="in"><h1 id="fh"></h1><p id="fp"></p></div></section>
+  <section class="band"><div class="in"><div class="cards" id="cards"></div><p class="note" id="odds"></p></div></section>
   <section class="band"><div class="in">
-    <h2>Elige qué mirar</h2>
+    <h2>Todas las de hoy</h2>
     <div class="tools"><input type="search" id="q" placeholder="Buscar ticker o empresa" aria-label="Buscar"><select id="sort" aria-label="Ordenar"></select><select id="sig" aria-label="Señal"><option value="">Todas las señales</option></select><label class="chk"><input type="checkbox" id="all"> Incluir las que no pasan los filtros</label></div>
     <div class="chips" id="chips" role="group" aria-label="Listas rápidas"></div>
     <p class="sm mut" id="count" style="margin:12px 0" aria-live="polite"></p>
-    <div class="hd"><span></span><span>Acción</span><span>3 meses</span><span class="r">Precio y día</span><span class="r">1 mes</span><span class="r">Movimiento diario</span><span class="r">Negociado al día</span><span>Señales de hoy</span></div>
+    <div class="hd"><span></span><span>Acción</span><span>3 meses</span><span class="r">Precio y día</span><span class="r">1 mes</span><span class="r">Movimiento diario</span><span class="r">Negociado al día</span><span>Lo que se ve en el gráfico</span></div>
     <div id="list"></div><p style="margin-top:18px"><button class="btn" id="more">Mostrar más</button></p>
   </div></section>
 </div>
@@ -100,6 +93,7 @@ footer{background:#111;color:#f1f3f2}footer .mut{color:#a9afac}
 </div>
 <div id="v-ayuda" hidden><section class="band"><div class="in st"><h1>Cómo leerlo</h1><ul>
   <li><b>Qué aparece aquí.</b> Acciones de EE. UU. <span id="a-price"></span> con liquidez y mucho movimiento, con los datos del último cierre (Yahoo). Se recalcula cada mañana de lunes a viernes.</li>
+  <li><b>Para mirar primero.</b> Seis gráficos con una forma clara: dos que suben con fuerza, dos que descansan dentro de una subida y dos que frenan tras caer mucho (si hay). Entre ellos van antes los más negociados. Todos pasan los filtros de riesgo.</li>
   <li><b>Filtros de riesgo.</b> <span id="a-rules"></span></li>
   <li><b>Movimiento diario.</b> Lo que la acción suele moverse en un día (ATR de 14 días, en %).</li>
   <li><b>RSI.</b> Impulso de 14 días. Por debajo de 30 ha caído mucho; por encima de 70 ha subido mucho.</li>
@@ -129,6 +123,20 @@ const day = (s,o) => new Date(s+"T00:00:00Z").toLocaleDateString("es-ES",{timeZo
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem("vol-"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("vol-"+k,JSON.stringify(v))}catch(e){}}};
 const table = (id,cols,rows) => {$(id).innerHTML=`<thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||""}">${r.c.map((x,i)=>`<td data-l="${cols[i]}"><span>${x}</span></td>`).join("")}</tr>`).join("")}</tbody>`};
 let D, REC, fav = new Set(store.get("fav",[])), quick = "", shown = 30, off = {"c-eq":new Set(),"c-lk":new Set()};
+const READ={strong:["Sube con fuerza",(r,k)=>`Está ${k.p>=k.hi60?"en":"casi en"} su precio más alto de 3 meses y su media de 50 días sube.`,"su media de 20 días"],
+ pullback:["Descansa dentro de una subida",(r,k)=>`La tendencia sube, pero ha bajado un ${n0((1-k.p/k.hi60)*100)} % desde su máximo de 3 meses y vuelve a su media de 20 días.`,"su media de 50 días"],
+ base:["Frena tras caer mucho",(r,k)=>`Está un ${n0((1-k.p/k.hi)*100)} % por debajo de su máximo de 6 meses, ya no marca mínimos nuevos y ha recuperado su media de 20 días.`,"el mínimo del último mes"],
+ falling:["En mínimos",()=>"Está cerca de su precio más bajo de 3 meses y por debajo de su media de 50 días.","su mínimo de 3 meses"],
+ quiet:["Parada en un rango estrecho",()=>"Lleva tres semanas moviéndose muy poco para lo que suele.","el suelo de ese rango"],
+ rising:["Sube, sin punto claro",()=>"Su media de 50 días sube y el precio está por encima, pero ni en máximos ni en un descanso claro.","su media de 50 días"],
+ weak:["Débil",()=>"Está por debajo de sus medias de 20 y 50 días, aunque por encima de sus mínimos.","su mínimo de 3 meses"],
+ turning:["Intenta girar",()=>"Ha vuelto por encima de sus medias de 20 y 50 días, pero la tendencia todavía no sube.","su media de 50 días"],
+ unclear:["Sin forma clara",()=>"El precio está entre sus medias: el gráfico no dice mucho.","su mínimo de 3 meses"]};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const keys=r=>{const c=r.spark,k={p:c.at(-1),hi:Math.max(...c),hi60:Math.max(...c.slice(-60)),lo60:Math.min(...c.slice(-60)),lo20:Math.min(...c.slice(-20)),ma20:avg(c.slice(-20)),ma50:avg(c.slice(-50))};
+ k.level={strong:k.ma20,pullback:k.ma50,base:k.lo20,rising:k.ma50,turning:k.ma50,quiet:Math.min(...c.slice(-15))}[r.read]??k.lo60;return k};
+const why=r=>READ[r.read]?READ[r.read][1](r,keys(r)):"No hay 6 meses de datos para leer su gráfico.";
+const zone=r=>{const k=keys(r);return`<b>Zona clave: ${n2(k.level)} $</b>, ${READ[r.read][2]} (${P((k.level/k.p-1)*100)}). Si la pierde, esta lectura deja de valer.`};
 const S = {sym:null, range:126};
 
 /* charts */
@@ -139,25 +147,11 @@ const canvas=(id,H)=>{const b=typeof id==="string"?$(id):id;b.innerHTML="";const
   return {b,W,H,s,show(html,ev){t.innerHTML=html;t.hidden=false;const r=b.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;t.style.left=Math.max(0,x+14+t.offsetWidth>W?x-t.offsetWidth-14:x+14)+"px";t.style.top=Math.max(0,y-20)+"px"},hide(){t.hidden=true}}};
 const line=(d,c,w,p)=>E("path",{d:"M"+d.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join("L"),fill:"none",stroke:c,"stroke-width":w,"stroke-linejoin":"round"},p);
 
-function map(){
-  const small=$("c-map").clientWidth<560,c=canvas("c-map",small?380:480),m={l:50,r:14,t:26,b:44},rows=D.rows.filter(r=>!r.flags.length&&r.d1!=null&&r.m1!=null);
-  if(!rows.length)return;
-  const cap=(k)=>{const a=rows.map(r=>r[k]).sort((x,y)=>x-y),q=f=>a[Math.round((a.length-1)*f)];return[Math.min(-3,q(.02)),Math.max(3,q(.98))]};
-  const [x0,x1]=cap("d1"),[y0,y1]=cap("m1"),px=(x1-x0)*.06,py=(y1-y0)*.06,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const X=v=>m.l+(cl(v,x0,x1)-x0+px)/(x1-x0+2*px)*(c.W-m.l-m.r),Y=v=>c.H-m.b-(cl(v,y0,y1)-y0+py)/(y1-y0+2*py)*(c.H-m.t-m.b);
-  ticks(x0,x1,small?4:7).forEach(v=>{E("line",{x1:X(v),x2:X(v),y1:m.t,y2:c.H-m.b,class:"gl"},c.s);E("text",{x:X(v),y:c.H-m.b+18,"text-anchor":"middle"},c.s,P(v).replace(",0",""))});
-  ticks(y0,y1,5).forEach(v=>{E("line",{x1:m.l,x2:c.W-m.r,y1:Y(v),y2:Y(v),class:"gl"},c.s);E("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},c.s,P(v).replace(",0","").replace(" %","%"))});
-  E("line",{x1:X(0),x2:X(0),y1:m.t,y2:c.H-m.b,stroke:"var(--ink)"},c.s);E("line",{x1:m.l,x2:c.W-m.r,y1:Y(0),y2:Y(0),stroke:"var(--ink)"},c.s);
-  E("text",{x:c.W-m.r,y:c.H-6,"text-anchor":"end"},c.s,"Cambio en el último día →");E("text",{x:0,y:14},c.s,"↑ Cambio en un mes");
-  const R=r=>Math.max(4,Math.min(16,r.atr*.95)),boxes=[];
-  rows.slice().sort((a,b)=>b.atr-a.atr).forEach(r=>{const a=E("a",{href:"#accion-"+encodeURIComponent(r.sym),"aria-label":r.sym+", "+P(r.d1)+" en el día"},c.s),k=E("circle",{cx:X(r.d1),cy:Y(r.m1),r:R(r),fill:r.d1>=0?"var(--up)":"var(--dn)","fill-opacity":.72,stroke:"var(--bg)","stroke-width":1.5},a);
-    k.addEventListener("pointermove",ev=>c.show(`<b>${esc(r.sym)}</b> ${n2(r.price)} $<div><span>Último día</span><b>${P(r.d1)}</b></div><div><span>Un mes</span><b>${P(r.m1)}</b></div><div><span>Movimiento diario</span><b>${n1(r.atr)} %</b></div>`,ev));k.addEventListener("pointerleave",c.hide)});
-  const pts=rows.map(r=>[X(r.d1),Y(r.m1),R(r)]);
-  rows.slice().sort((a,b)=>Math.hypot(b.d1/(x1-x0),b.m1/(y1-y0))-Math.hypot(a.d1/(x1-x0),a.m1/(y1-y0))).slice(0,small?12:30).forEach(r=>{const w=r.sym.length*9+4,x=X(r.d1),y=Y(r.m1),g=R(r)+4;
-    for(const [bx,by] of [[x+g,y-8],[x-g-w,y-8],[x-w/2,y-g-15],[x-w/2,y+g]]){if(bx<m.l||bx+w>c.W||by<m.t-8||by+16>c.H-m.b)continue;
-      if(boxes.some(b=>bx<b[0]+b[2]&&bx+w>b[0]&&by<b[1]+16&&by+16>b[1]))continue;
-      if(pts.some(p=>(p[0]!==x||p[1]!==y)&&p[0]+p[2]>bx&&p[0]-p[2]<bx+w&&p[1]+p[2]>by&&p[1]-p[2]<by+16))continue;
-      boxes.push([bx,by,w]);E("text",{x:bx+2,y:by+13,class:"t","pointer-events":"none"},c.s,r.sym);break}});
+function mini(r){
+  const c=canvas(document.querySelector(`[data-mini="${CSS.escape(r.sym)}"]`),170),p=r.spark,k=keys(r),m={r:58,t:10,b:8},ma=p.map((_,i)=>i<19?null:avg(p.slice(i-19,i+1))),lo=Math.min(...p),hi=Math.max(...p),X=i=>i/(p.length-1)*(c.W-m.r),Y=v=>c.H-m.b-(v-lo)/(hi-lo||1)*(c.H-m.t-m.b);
+  E("line",{x1:0,x2:c.W-m.r,y1:Y(k.level),y2:Y(k.level),class:"rf"},c.s);
+  line(ma.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean),"var(--gray)",1.5,c.s);line(p.map((v,i)=>[X(i),Y(v)]),"var(--ink)",2.2,c.s);E("circle",{cx:X(p.length-1),cy:Y(p.at(-1)),r:4,fill:"var(--ink)"},c.s);
+  const y1=Y(p.at(-1))+4;let y2=Y(k.level)+4;if(Math.abs(y2-y1)<16)y2=y1+(k.level<=p.at(-1)?16:-16);if(y2>c.H)y2=y1-16;E("text",{x:c.W-m.r+9,y:y1,class:"t"},c.s,n2(p.at(-1)));E("text",{x:c.W-m.r+9,y:y2},c.s,n2(k.level));
 }
 function lines(id,leg,series,euro){
   const c=canvas(id,Math.max(300,Math.min(460,$(id).clientWidth*.42))),on=series.filter(s=>!off[id].has(s.k)),m={l:64,r:10,t:12,b:28};
@@ -195,9 +189,9 @@ function sigBars(){
 const sigKeys=()=>Object.keys(REC).filter(k=>k!=="ALL").sort((a,b)=>REC[b].median-REC[a].median);
 const spark=a=>{const w=84,h=34,lo=Math.min(...a),k=Math.max(...a)-lo||1;return`<svg width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke-width="1.8" stroke="${a.at(-1)>=a[0]?"var(--up)":"var(--dn)"}" points="${a.map((v,i)=>(i*w/(a.length-1)).toFixed(1)+","+(h-3-(v-lo)*(h-6)/k).toFixed(1)).join(" ")}"/></svg>`};
 const star=s=>`<button class="star" data-fav="${esc(s)}" aria-pressed="${fav.has(s)}" aria-label="Seguir ${esc(s)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z"/></svg></button>`;
-const tags=r=>r.setups.map(k=>`<span class="tag ${(REC[k]||{}).verdict||""}">${sg(k)}</span>`).join("")+(r.flags.length?`<span class="tag bad">No pasa ${r.flags.length} filtro${r.flags.length>1?"s":""}</span>`:"");
-const SORT={dv:["Más negociadas",r=>-r.dv],d1:["Más suben hoy",r=>-r.d1],d1d:["Más bajan hoy",r=>r.d1],m1:["Más suben en un mes",r=>-r.m1],atr:["Más movimiento diario",r=>-r.atr],calm:["Menos movimiento diario",r=>r.atr],price:["Más baratas",r=>r.price]};
-const QUICK={fav:["Mis favoritas",r=>fav.has(r.sym)],sig:["Con alguna señal",r=>r.setups.length],up:["Suben más del 5 % hoy",r=>r.d1>=5],dn:["Bajan más del 5 % hoy",r=>r.d1<=-5],hi:["Cerca de máximos",r=>r.setups.includes("near_high")],os:["Han caído mucho",r=>r.rsi<30]};
+const tags=r=>(READ[r.read]?`<span class="tag better">${READ[r.read][0]}</span>`:"")+r.setups.map(k=>`<span class="tag">${sg(k)}</span>`).join("")+(r.flags.length?`<span class="tag bad">No pasa ${r.flags.length} filtro${r.flags.length>1?"s":""}</span>`:"");
+const SORT={dv:["Más negociadas",r=>-r.dv],d1:["Más suben hoy",r=>-r.d1],d1d:["Más bajan hoy",r=>r.d1],m1:["Más suben en un mes",r=>-r.m1],atr:["Más movimiento diario",r=>-r.atr],calm:["Menos movimiento diario",r=>r.atr],off:["Más lejos de su máximo",r=>r.off_hi],price:["Precio más bajo",r=>r.price]};
+const QUICK={fav:["Mis favoritas",r=>fav.has(r.sym)],...Object.fromEntries(["strong","pullback","base","rising","turning","quiet","weak","falling"].map(k=>[k,[READ[k][0],r=>r.read===k]]))};
 function list(){
   const q=$("q").value.trim().toLowerCase(),sig=$("sig").value,key=SORT[$("sort").value][1],any=$("all").checked||quick==="fav"||q;
   const rows=D.rows.filter(r=>(any||!r.flags.length)&&(!quick||QUICK[quick][1](r))&&(!sig||r.setups.includes(sig))&&(!q||(r.sym+" "+r.name).toLowerCase().includes(q))).sort((a,b)=>key(a)-key(b));
@@ -214,6 +208,7 @@ function detail(sym){
   const checks=[[r.dv>=R.min_dollar_vol_m,`Se negocian ${M(r.dv)} M$ al día`,`mínimo ${R.min_dollar_vol_m}`],[r.price>=R.flag_price,`Cuesta ${n2(r.price)} $`,`mínimo ${R.flag_price} $`],[r.vol<=R.max_annual_vol,`Volatilidad anual del ${r.vol} %`,`máximo ${R.max_annual_vol} %`],[r.off_hi>=R.max_off_high,`${P(r.off_hi)} desde su máximo de 6 meses`,`límite ${P(R.max_off_high)}`]];
   v.innerHTML=`<section class="band"><div class="in st"><p><a href="#hoy">← Acciones de hoy</a></p>
    <div class="head"><h1>${esc(r.sym)}</h1><span style="flex:1 1 200px">${esc(r.name)}<br><span class="sm mut">${esc(r.exch)}</span></span><span class="num">${n2(r.price)} $</span><span class="num" style="font-size:26px">${pc(r.d1)}</span>${star(r.sym)}</div>
+   ${READ[r.read]?`<div><p class="rd">${READ[r.read][0]}</p><p>${why(r)}</p><p class="sm" style="margin-top:6px">${zone(r)}</p></div>`:""}
    <div class="chips" id="rng" role="group" aria-label="Periodo">${[[21,"1 mes"],[63,"3 meses"],[126,"6 meses"]].map(([n,t])=>`<button data-n="${n}" aria-pressed="${S.range===n}">${t}</button>`).join("")}</div>
    <div class="ch" id="c-px" role="img" aria-label="Precio de ${esc(r.sym)}"></div><p class="sm mut">Línea gris: media de los últimos 20 días.</p></div></section>
    <section class="band" style="background:var(--mint);color:var(--mintink)"><div class="in"><h2>¿Cuánto se puede mover tu dinero?</h2><div class="amt" style="margin-top:14px"><label for="eur">Si inviertes</label><input id="eur" type="number" min="1" step="1" inputmode="decimal"><span>€</span></div><div class="three" id="calc"></div></div></section>
@@ -231,9 +226,11 @@ function detail(sym){
 const sigRow=k=>{const x=REC[k];return{c:[sg(k),`<span class="tag ${x.verdict}">${VER[x.verdict]||""}</span>`,pc(x.median),pc(x.mean),x.win+" %",pc(x.recent)]}};
 function fixed(){
   const R=D.rules,L=D.strategies?.large,C=D.strategies?.cheap,B=REC.ALL;
-  $("pass").textContent=D.pass;
-  $("facts").innerHTML=[["Datos del cierre",day(D.as_of,{weekday:"long",day:"numeric",month:"long"})],["Acciones revisadas",n0(D.fetched)],["Muy volátiles, "+R.price.map(n0).join("–")+" $",D.listed]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
-  if(Date.now()-new Date(D.as_of+"T00:00:00Z")>5*864e5)$("facts").insertAdjacentHTML("afterbegin","<div><dt><b>Atención: estos datos tienen varios días.</b></dt></div>");
+  const F=(D.focus||[]).map(s=>D.rows.find(r=>r.sym===s)).filter(Boolean),T=D.reads;
+  $("fh").textContent=F.length?`${F.length===1?"Un gráfico":n0(F.length)+" gráficos"} para mirar primero hoy`:"Hoy no hay gráficos claros";
+  $("fp").textContent=`Elegidos entre las ${D.pass} acciones que pasan los filtros, con el cierre del ${day(D.as_of,{weekday:"long",day:"numeric",month:"long"})}. En cada gráfico, la línea gris es la media de 20 días y la discontinua, la zona clave.`+(Date.now()-new Date(D.as_of+"T00:00:00Z")>5*864e5?" Atención: estos datos tienen varios días.":"");
+  $("cards").innerHTML=F.map(r=>`<article class="card"><div class="top"><h3><a href="#accion-${encodeURIComponent(r.sym)}">${esc(r.sym)}</a></h3><span>${pc(r.d1)} <span class="sm mut">último día</span></span></div><span class="nm">${esc(r.name)}</span><p class="rd">${READ[r.read][0]}</p><div class="ch" data-mini="${esc(r.sym)}" role="img" aria-label="Precio de ${esc(r.sym)} en 6 meses"></div><p>${why(r)}</p><p class="sm">${zone(r)}</p><p class="sm mut">Se mueve un ±${n1(r.atr)} % en un día normal.</p><a class="btn" href="#accion-${encodeURIComponent(r.sym)}">Ver análisis de ${esc(r.sym)}</a></article>`).join("");
+  if(T){const v=k=>T.reads[k];$("odds").innerHTML=`<b>Esto te ahorra tiempo, no acierta el futuro.</b> Probamos estas lecturas en ${n0(T.cases)} casos de 3 años. A los 20 días de bolsa ganaron: ${["strong","pullback","base"].map(k=>`«${READ[k][0].toLowerCase()}» el ${v(k)[0]} %`).join(", ")}; cualquier acción parecida, el ${v("ALL")[0]} %. En torno a una de cada seis cayó más de un 20 %.`}else $("odds").hidden=true;
   $("foot").textContent="Última actualización: "+new Date(D.created).toLocaleString("es-ES",{dateStyle:"long",timeStyle:"short"})+". Datos: Yahoo Finance.";
   $("sort").innerHTML=Object.entries(SORT).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join("");
   $("sig").insertAdjacentHTML("beforeend",Object.keys(SIG).map(k=>`<option value="${k}">${sg(k)}</option>`).join(""));
@@ -258,7 +255,7 @@ function strat(){
   if(C)lines("c-lk","l-lk",Object.keys(C.curves).map((k,i)=>({k,n:"Empezando el "+k.toLowerCase(),c:COL[i],p:C.curves[k]})));
 }
 let view="hoy",pos=0;
-const draw=()=>({hoy:map,accion:price,senales:sigBars,estrategias:strat})[view]?.();
+const draw=()=>({hoy:()=>(D.focus||[]).forEach(s=>{const r=D.rows.find(x=>x.sym===s);r&&mini(r)}),accion:price,senales:sigBars,estrategias:strat})[view]?.();
 function route(){
   let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
   if(view==="hoy")pos=scrollY;
